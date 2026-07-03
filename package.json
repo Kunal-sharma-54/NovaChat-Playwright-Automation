@@ -1,0 +1,8 @@
+{
+  "name": "NovaChat",
+  "private": true,
+  "scripts": {
+    "build": "npm install --prefix frontend && npm run build --prefix frontend && npm install --prefix server",
+    "start": "npm start --prefix server"
+  }
+}
