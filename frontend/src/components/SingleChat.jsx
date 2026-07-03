@@ -11,7 +11,7 @@ import ScrollableChat from "./ScrollableChat";
 import io from "socket.io-client";
 import TypingIndicator from "../animation/TypingIndecator";
 
-const ENDPOINT = "http://localhost:5000";
+const ENDPOINT = window.location.origin;
 var socket, selectedChatCompare;
 
 const SingleChat = ({ fetchAgain, setFetchAgain }) => {
