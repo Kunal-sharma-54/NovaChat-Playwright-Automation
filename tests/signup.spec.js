@@ -16,7 +16,7 @@ test("@auth @smoke User should be able to signup", async ({ page }) => {
   await signupPage.fillSignupForm({
     name,
     email,
-    password: "demo1212",
+    password: process.env.TEST_PASSWORD,
     profileImage: "tests/test-data/profile.png",
   });
 

@@ -30,7 +30,7 @@ test.describe("NovaChat Login", () => {
 
     await loginPage.goto();
 
-    await loginPage.login("demo1111@gmail.com", "demo1212");
+    await loginPage.login(process.env.TEST_EMAIL, process.env.TEST_PASSWORD);
 
     await expect(page).toHaveURL(/chats/);
   });
