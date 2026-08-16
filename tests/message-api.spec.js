@@ -4,7 +4,7 @@ const { ApiClient } = require("../api/apiClient");
 const { SideDrawer } = require("../pages/SideDrawer");
 const { ChatPage } = require("../pages/ChatPage");
 const { testData } = require("../data/testData");
-const { MessageApi } = require("../API/MessageApi");
+const { MessageApi } = require("../api/MessageApi");
 
 test.describe("Message API", () => {
   test("@api @smoke Should login through API", async ({ request }) => {
