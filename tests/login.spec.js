@@ -1,54 +1,79 @@
-const {test,expect} = require('@playwright/test');
+const { test, expect } = require("@playwright/test");
 
-test('Login test',async({page})=>{
-    await page.goto("http://localhost:5173");
-    
-    await page.getByRole('tab',{name:'Login'}).click();
+const { LoginPage } = require("../pages/LoginPage");
 
-    const login = await page.getByRole('tabpanel',{name:'Login'})
+test.describe("NovaChat Login", () => {
+  test("@smoke Login page should be displayed", async ({ page }) => {
+    const loginPage = new LoginPage(page);
 
-    await login.getByRole("textbox", { name: "Email" }).fill("demo1111@gmail.com");
-    await login
-      .getByRole("textbox", { name: "Password", exact: true })
-      .fill("demo1212");
-    await login.getByRole('button',{name:'Login'}).click();
+    await loginPage.goto();
 
-    await expect(page.getByRole('button',{name:'Search User'})).toBeVisible();
+    await expect(loginPage.emailInput).toBeVisible();
+
+    await expect(loginPage.passwordInput).toBeVisible();
+
+    await expect(loginPage.loginButton).toBeVisible();
+  });
+
+  test("@regression Should show validation when fields are empty", async ({ page }) => {
+    const loginPage = new LoginPage(page);
+
+    await loginPage.goto();
+
+    await loginPage.clickLogin();
+
+    await expect(page.getByText("Please Fill all the details")).toBeVisible();
+  });
+
+  test("@smoke User should login with valid credentials", async ({ page }) => {
+    const loginPage = new LoginPage(page);
+
+    await loginPage.goto();
+
+    await loginPage.login("demo1111@gmail.com", "demo1212");
+
+    await expect(page).toHaveURL(/chats/);
+  });
+
+  test("Password should be hidden by default", async ({ page }) => {
+    const loginPage = new LoginPage(page);
+
+    await loginPage.goto();
+
+    await expect(loginPage.passwordInput).toHaveAttribute("type", "password");
+  });
+
+  test("@regression Password should become visible after clicking Show", async ({
+    page,
+  }) => {
+    const loginPage = new LoginPage(page);
+
+    await loginPage.goto();
+
+    await loginPage.enterPassword("TestPassword123");
+
+    await loginPage.showPassword();
+
+    await expect(loginPage.passwordInput).toHaveAttribute("type", "text");
+  });
+
+  test("User should not login with invalid credentials", async ({ page }) => {
+    const loginPage = new LoginPage(page);
+
+    await loginPage.goto();
+
+    await loginPage.login("wrong@example.com", "WrongPassword123");
+
+    await expect(page.getByText("Invalid Email or Password")).toBeVisible();
+  });
+
+  test("User should navigate to signup page", async ({ page }) => {
+    const loginPage = new LoginPage(page);
+
+    await loginPage.goto();
+
+    await loginPage.openSignup();
+
+    await expect(page.getByPlaceholder("Enter Name")).toBeVisible();
+  });
 });
-
-test("Wrong password",async({page})=>{
-  await page.goto("http://localhost:5173/");
-  await page.getByRole('tab',{name:"Login"});
-
-  const Login = await page.getByRole('tabpanel',{name:'Login'});
-
-  await Login.getByRole('textbox',{name:"Email"}).fill('demo@gmail.com');
-  await Login.getByRole('textbox',{name:'Password'}).fill("Wrong_Password");
-  await Login.getByRole('button',{name:"Login"}).click();
-  await expect(page.getByText("Invalid Email or Password")).toBeVisible();
-});
-
-test("Wrong Email", async ({ page }) => {
-  await page.goto("http://localhost:5173/");
-  await page.getByRole("tab", { name: "Login" });
-
-  const Login = await page.getByRole("tabpanel", { name: "Login" });
-
-  await Login.getByRole("textbox", { name: "Email" }).fill("Wrong Email");
-  await Login.getByRole("textbox", { name: "Password" }).fill("demo1212");
-  await Login.getByRole("button", { name: "Login" }).click();
-  await expect(page.getByText("Invalid Email or Password")).toBeVisible();
-});
-
-test("Empty fields", async ({ page }) => {
-  await page.goto("http://localhost:5173/");
-  await page.getByRole("tab", { name: "Login" });
-
-  const Login = await page.getByRole("tabpanel", { name: "Login" });
-
-  await Login.getByRole("textbox", { name: "Email" }).fill("");
-  await Login.getByRole("textbox", { name: "Password" }).fill("");
-  await Login.getByRole("button", { name: "Login" }).click();
-  await expect(page.getByText("Please Fill all the details")).toBeVisible();
-});
-
